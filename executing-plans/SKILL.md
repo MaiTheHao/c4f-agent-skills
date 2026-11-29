@@ -5,11 +5,24 @@ description: Use to execute, resume, or continue a plan created with `writing-pl
 
 # Executing Plans
 
-The plan is the execution contract. The user's request to execute a named plan is the authorization. The plan file is never edited; progress and deviations go in the walkthrough. Reply and write the walkthrough in the user's language; keep keys in English.
+The plan is the execution contract. The user's request to execute a named plan is the authorization. The plan file is never edited except ticking `Done` and appending `## Deviation Log`; everything else goes in the walkthrough. Reply and write the walkthrough in the user's language; keep keys in English.
 
-## Core flow
+## Modes
 
-1. **Preflight.** Locate the plan, validate it, verify prerequisites, record **Baseline**, run the anchor check, and create the walkthrough with every unit pending. Details: `references/preflight-and-resume.md`.
+The payload picks the mode; never infer it from the conversation.
+
+- **`dispatched`**: the payload has a `UNIT <id>` header and the plan says `Status: APPROVED`. You are one unit of a larger run and no user is present; the dispatch is your authorization. Load `references/walkthrough-template.md` and write the per-unit path.
+- **`interactive`**: everything else. A human asked for this plan and answers questions.
+
+### Dispatched deltas
+
+- **Preflight** (`references/preflight-and-resume.md`): require `Status: APPROVED` and `## Open Questions` = `None`; skip the global `Baseline`; on an ambiguous plan name, return the error to the orchestrator instead of asking.
+- **Execution** (`references/unit-execution.md`): run only the assigned `<id>`; never loop over `DependsOn`; tick `Done` on that unit in the plan file.
+- **Completion** (`references/stop-recovery-and-completion.md`): run only the unit's `Verify`, never the full `Acceptance` regression (the `EXEC` lane owns it); when blocked, return the status contract instead of waiting for the user.
+
+## Core flow (interactive; `dispatched` follows the deltas above)
+
+1. **Preflight.** Locate the plan, validate it, verify prerequisites, record **Baseline**, run the anchor check, and create the walkthrough. Details: `references/preflight-and-resume.md`.
 2. **Execute** units in `DependsOn` order, then ID order. Test-first per unit, minimum change, then the unit's `Verify`. Details: `references/unit-execution.md`.
 3. **Stop** on ambiguity, anchor drift, scope escape, an unrunnable check, or the same failure after 3 fix attempts. Report the blocker and wait. Details: `references/stop-recovery-and-completion.md`.
 4. **Complete.** Run the full regression from `Acceptance`, verify every Acceptance item and Review Focus test, finish the walkthrough. Details: `references/stop-recovery-and-completion.md`.
@@ -26,8 +39,8 @@ The plan is the execution contract. The user's request to execute a named plan i
 
 ## Resume
 
-Read the walkthrough's `Progress`, re-run the last completed unit's `Verify`, then continue from the next unit. If the walkthrough is missing, restart at preflight.
+Read the plan's ticked `Done` units, re-run the last completed unit's `Verify`, then continue from the next unit. If the walkthrough is missing, restart at preflight.
 
 ## Walkthrough
 
-Path: `local/agents/walkthroughs/<same filename as the plan>`. Template: `references/walkthrough-template.md`.
+Plan walkthrough (human readers): `local/agents/walkthroughs/<plan filename>.md`, written by interactive mode or the EXEC lane at wave close. Unit evidence note: `local/agents/walkthroughs/<plan filename>.<unit>.md`, written by a dispatched worker only. Templates: `references/walkthrough-template.md`.
