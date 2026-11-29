@@ -5,6 +5,8 @@ Keep section and field names exactly. Never put code in any field.
 ````markdown
 # [Feature Name] Plan
 
+**Status:** DRAFT
+
 ## Goal
 
 [One sentence: the outcome.]
@@ -12,6 +14,10 @@ Keep section and field names exactly. Never put code in any field.
 ## Out of Scope
 
 - [Non-goals from the design, or "None"]
+
+## Open Questions
+
+- None
 
 ## Flow
 
@@ -39,7 +45,7 @@ graph TD
 
 - RF1: [input] -> [expected] (U<n>)
 
-## TaskUnits
+## Units
 
 ### U1: [Name] - [one-line purpose]
 
@@ -62,3 +68,7 @@ graph TD
 
 - [Real risk and mitigation. Unrelated issues noticed, as notes only.]
 ````
+
+## Status and approval
+
+`writing-plans` always emits `**Status:** DRAFT`. Only the orchestrator flips it to `APPROVED`, and only after the user approves the approval card at Gate 3, immediately before the first worker dispatch. A plan whose `## Open Questions` is not `None` never reaches Gate 3. A worker that reads any other `Status` value returns `NEEDS_PLAN_UPDATE`.
