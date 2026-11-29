@@ -10,8 +10,8 @@ Preflight proves the plan is executable before any code changes. Skipping it tur
 4. Run the `Baseline` command and record the result. Existing failures are pre-existing: do not fix them.
 5. Anchor check: every `MODIFY`/`DELETE` path exists and every named symbol occurs. Minor line shifts with unchanged symbols are fine; missing, renamed, or semantically changed symbols mean stop.
 6. Record unrelated working-tree changes and preserve them.
-7. Create `local/agents/walkthroughs/<plan filename>` from `references/walkthrough-template.md`, with `Progress` listing every unit as pending.
+7. Create the walkthrough from `references/walkthrough-template.md`: interactive mode writes the plan walkthrough `<plan filename>.md`; a dispatched worker writes only the unit evidence note `<plan filename>.<unit>.md`.
 
 ## Resume
 
-Read the walkthrough's `Progress`, re-run the last completed unit's `Verify`, then continue from the next unit. If the walkthrough is missing, restart at preflight.
+Read the plan's ticked `Done` units, re-run the last completed unit's `Verify`, then continue from the next unit. If the walkthrough is missing, restart at preflight.

@@ -12,7 +12,7 @@ Execute one unit at a time. The plan fixes decisions; the repo supplies style an
 - Cross-unit contracts: implement `Produces` signatures exactly as written; consumers call them exactly as in `Consumes`.
 - Touch only the unit's `Files`. Remove only artifacts your change orphaned.
 - Run the unit's `Verify` and compare with its expected result. On failure read the full log, fix the root cause, rerun. After 3 failed attempts on the same failure, stop and report attempts, logs, and likely cause.
-- Mark the unit done in `Progress` only after `Verify` evidence is recorded.
+- Tick `Done` on the unit in the plan file only after `Verify` evidence is recorded.
 
 ## Hard constraints
 
