@@ -8,7 +8,7 @@ Units are the execution and review boundaries. Good units can be rejected indepe
 - Unit `Files` are disjoint; every `AffectedFiles` entry belongs to exactly one unit.
 - `DependsOn` is `none` or acyclic unit IDs, only for real ordering. Never split just to create parallelism.
 - A unit's `Verify` must pass with only its `DependsOn` units done.
-- Parallel plans need disjoint `AffectedFiles`; if their verify commands write the same build output, state that they need separate worktrees.
+- Parallel plans need disjoint `AffectedFiles`; units whose verify commands write the same build output must not share a wave — the orchestrator batches at most one `Verify class: build` unit per wave, and this pipeline never creates worktrees.
 
 ## Spec
 

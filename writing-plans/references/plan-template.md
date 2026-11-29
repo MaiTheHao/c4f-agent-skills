@@ -58,6 +58,7 @@ graph TD
 - **Tests:** (test-first, max 5)
   - `testName`: [input] -> [expected] (RF1)
 - **Verify:** `command` -> [expected]
+- **Verify class:** build | doc-only (`build` for any unit whose Verify command runs a build tool (mvn/gradle/npm/go build/compile); `doc-only` for units whose verify does not invoke one. Plan author assigns it per unit.)
 
 ## Acceptance
 
