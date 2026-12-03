@@ -7,8 +7,9 @@ Normative. Every artifact a team agent writes goes under `local/agents/work/<wor
 ```
 local/agents/work/<work-id>/
 ├── designs/
-│   ├── design.md            current design
+│   ├── design.md            approved design; exists only after the gate
 │   ├── rev<N>.md            revision of that design
+│   ├── draft.md             disposable attack target; deleted when design.md is written
 │   └── rival.md             rejected alternative kept for the record
 ├── critiques/
 │   ├── critique.md          claim ledger: FACT | INFERENCE | ASSUMPTION
@@ -55,6 +56,7 @@ All four artifact kinds are folders, never loose files.
 
 - No date, slug or version in an artifact filename. The folder carries the work; the filename carries only the role.
 - One artifact per file. A `fix<N>` plan lists only the files that change.
+- `designs/draft.md` is the only transient artifact: it is unapproved, it is never referenced after the gate, and it is deleted the moment `designs/design.md` is written.
 - A follow-up plan for the same work is `fix<N>.md` with `N` increasing. Never `-v<N>`, never a new work-id.
 - Superseded artifacts follow the project's own archive policy. This standard defines the active layout, not archival.
 - Project-owned folders such as `bus/`, `issues/` or `retrieval/` are outside this standard.

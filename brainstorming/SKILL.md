@@ -47,6 +47,7 @@ Only **Architectural** designs are saved, and only after approval; the design fi
 
 - Design: `local/agents/work/<work-id>/designs/design.md`
 - Revision: `local/agents/work/<work-id>/designs/rev<N>.md`, containing only the sections that change
+- Attack draft: `local/agents/work/<work-id>/designs/draft.md`, unapproved and disposable; the planner writes it only so a critic has a file to attack, and deletes it when the approved `design.md` is written
 - Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
 
 File rules and the design template: `references/design-artifact-template.md`.

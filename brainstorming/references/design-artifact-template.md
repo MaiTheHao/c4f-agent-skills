@@ -6,6 +6,7 @@ Only **Architectural** designs are saved, and only after approval. The design fi
 
 - Design: `local/agents/work/<work-id>/designs/design.md`
 - Revision: `local/agents/work/<work-id>/designs/rev<N>.md`, containing only the sections that change
+- Attack draft: `local/agents/work/<work-id>/designs/draft.md`, unapproved and disposable; it exists only as a critic target and is deleted when the approved `design.md` is written
 - Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
 - Create the directory if missing. Repo-relative paths only.
 - Never overwrite an existing design: if the path exists, ask: revision or replacement.
