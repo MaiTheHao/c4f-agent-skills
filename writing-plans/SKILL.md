@@ -31,8 +31,10 @@ Verify commands, Review Focus, and self-review: `references/verification-and-rev
 
 ## Location
 
-- Plan: `local/agents/plans/YYYY-MM-DD-<feature-name>.md` (kebab-case)
-- Fix plan: `local/agents/plans/YYYY-MM-DD-<feature-name>-fix<N>.md`, containing only the files that change
+Artifacts live in one folder per work: `local/agents/work/<work-id>/`. The tree, the path-derivation table and the naming invariants are normative in `references/artifact-layout.md`; write every artifact there and nowhere else.
+
+- Plan: `local/agents/work/<work-id>/plans/plan.md`
+- Fix plan: `local/agents/work/<work-id>/plans/fix<N>.md`, containing only the files that change
 - Repo-relative paths only.
 
 Template: `references/plan-template.md`. Keep section and field names exactly; never put code in any field.

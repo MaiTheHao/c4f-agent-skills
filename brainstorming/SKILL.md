@@ -45,8 +45,8 @@ State the path in your first line so the user can override. Size follows **impac
 
 Only **Architectural** designs are saved, and only after approval; the design file is the only artifact written. Trivial, Spike, and Bounded stay in chat: no design file.
 
-- Design: `local/agents/designs/YYYY-MM-DD-<feature-name>.md` (kebab-case)
-- Revision: `local/agents/designs/YYYY-MM-DD-<feature-name>-rev<N>.md`, containing only the sections that change
+- Design: `local/agents/work/<work-id>/designs/design.md`
+- Revision: `local/agents/work/<work-id>/designs/rev<N>.md`, containing only the sections that change
 - Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
 
 File rules and the design template: `references/design-artifact-template.md`.

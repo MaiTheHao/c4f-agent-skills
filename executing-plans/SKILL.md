@@ -43,4 +43,4 @@ Read the plan's ticked `Done` units, re-run the last completed unit's `Verify`, 
 
 ## Walkthrough
 
-Plan walkthrough (human readers): `local/agents/walkthroughs/<plan filename>.md`, written by interactive mode or the EXEC lane at wave close. Unit evidence note: `local/agents/walkthroughs/<plan filename>.<unit>.md`, written by a dispatched worker only. Templates: `references/walkthrough-template.md`.
+Plan walkthrough (human readers): `local/agents/work/<work-id>/walkthroughs/<plan-stem>/_plan.md`, written by interactive mode or the EXEC lane at wave close. Unit evidence note: `local/agents/work/<work-id>/walkthroughs/<plan-stem>/<UNIT>.md`, written by a dispatched worker only. Paths follow `writing-plans/references/artifact-layout.md`. Templates: `references/walkthrough-template.md`.

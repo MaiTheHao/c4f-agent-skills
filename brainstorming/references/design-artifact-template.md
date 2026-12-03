@@ -4,8 +4,8 @@ Only **Architectural** designs are saved, and only after approval. The design fi
 
 ## File rules
 
-- Design: `local/agents/designs/YYYY-MM-DD-<feature-name>.md` (kebab-case)
-- Revision: `local/agents/designs/YYYY-MM-DD-<feature-name>-rev<N>.md`, containing only the sections that change
+- Design: `local/agents/work/<work-id>/designs/design.md`
+- Revision: `local/agents/work/<work-id>/designs/rev<N>.md`, containing only the sections that change
 - Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
 - Create the directory if missing. Repo-relative paths only.
 - Never overwrite an existing design: if the path exists, ask: revision or replacement.

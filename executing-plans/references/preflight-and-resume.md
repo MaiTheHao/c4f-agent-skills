@@ -4,7 +4,7 @@ Preflight proves the plan is executable before any code changes. Skipping it tur
 
 ## Preflight
 
-1. Locate the plan in `local/agents/plans/`. If several match, ask which. A `-fix<N>` plan runs after its base plan and touches only the files it lists.
+1. Locate the plan at `local/agents/work/<work-id>/plans/<plan-stem>.md`. If several match, ask which. A `fix<N>` plan runs after its base plan and touches only the files it lists.
 2. Reject the plan and send it back to `writing-plans` if it has `TODO`/`TBD`/placeholders, a non-empty open question, a cyclic `DependsOn`, a `Consumes` that differs from its producer's `Produces`, or a file owned by two units.
 3. Verify prerequisites. Install nothing unlisted in `Rules`/`AffectedFiles`.
 4. Run the `Baseline` command and record the result. Existing failures are pre-existing: do not fix them.

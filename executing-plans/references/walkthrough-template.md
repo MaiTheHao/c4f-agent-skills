@@ -1,19 +1,19 @@
 # Walkthrough Templates
 
-Create `local/agents/walkthroughs/` if it does not exist. Write the prose in the user's language; keep headings and structural keys in English.
+Create `local/agents/work/<work-id>/walkthroughs/<plan-stem>/` if it does not exist. Write the prose in the user's language; keep headings and structural keys in English.
 
 ---
 
 ## 1. Plan Walkthrough (For Human Readers)
 
-**Path:** `local/agents/walkthroughs/<plan filename>.md`
+**Path:** `local/agents/work/<work-id>/walkthroughs/<plan-stem>/_plan.md`
 **Owner:** Executing agent in interactive mode. In dispatched mode the orchestrator writes it at wave close, from the unit evidence notes and the EXEC verdict—`EXEC` itself is read-only.
 **Style rule:** Write as a cohesive technical narrative for a human developer. Explain what changed and how the new flow works in clear paragraphs—do not output raw checklists or fill-in-the-blank fragments. Omit Deviations and Follow-up Notes completely if nothing occurred.
 
 ````markdown
 # [Feature / Task Name] — Walkthrough
 
-> **Plan:** `local/agents/plans/<filename>`
+> **Plan:** `local/agents/work/<work-id>/plans/<plan-stem>.md`
 > **Status:** Completed ([X/X] units verified)
 
 ## Overview
@@ -50,7 +50,7 @@ Create `local/agents/walkthroughs/` if it does not exist. Write the prose in the
 
 ## 2. Unit Evidence Note (Dispatched Worker Only)
 
-**Path:** `local/agents/walkthroughs/<plan filename>.<unit>.md`
+**Path:** `local/agents/work/<work-id>/walkthroughs/<plan-stem>/<UNIT>.md`
 **Owner:** worker in dispatched mode. Keep factual and compact for EXEC consumption.
 
 ````markdown
