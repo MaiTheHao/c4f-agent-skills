@@ -49,6 +49,6 @@ The approved design is the contract; never change it silently.
 
 - **Spike:** report the recommendation, delete the probe.
 - **Bounded:** no file. Implement test-first within the listed files only, run each verify check, report evidence in chat.
-- **Architectural:** save the design (`references/design-artifact-template.md`), reply with the path, then invoke `writing-plans` with it. Never go from design approval straight to implementation.
+- **Architectural:** save the design (`references/design-artifact-template.md`) and reply with the path. Never go from design approval straight to implementation.
 
-If implementation reveals a new constraint or contradiction: stop, explain, name the affected decision, propose the change, re-approve if material (Architectural: save a `-rev<N>`). Minor details need none.
+If implementation reveals a new constraint or contradiction: stop, explain, name the affected decision, propose the change, re-approve if material (Architectural: save a numbered revision). Minor details need none.

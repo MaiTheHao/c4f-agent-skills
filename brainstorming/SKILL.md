@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: Use before non-trivial changes to behavior, interfaces, data, configuration, or architecture. Explore alternatives, constraints, and trade-offs; produce a validated design before implementation. Skip trivial exact edits.
+description: Use in a single direct-executor session for non-trivial changes to behavior, interfaces, data, configuration, or architecture. Explore alternatives, constraints, and trade-offs; produce a validated design before implementation. Orchestration agents carry this gate natively and do not load this skill. Skip trivial exact edits.
 ---
 
 # Brainstorming
@@ -46,8 +46,6 @@ State the path in your first line so the user can override. Size follows **impac
 Only **Architectural** designs are saved, and only after approval; the design file is the only artifact written. Trivial, Spike, and Bounded stay in chat: no design file.
 
 - Design: `local/agents/work/<work-id>/designs/design.md`
-- Revision: `local/agents/work/<work-id>/designs/rev<N>.md`, containing only the sections that change
-- Attack draft: `local/agents/work/<work-id>/designs/draft.md`, unapproved and disposable; the planner writes it only so a critic has a file to attack, and deletes it when the approved `design.md` is written
 - Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
 
 File rules and the design template: `references/design-artifact-template.md`.
@@ -58,6 +56,6 @@ The approved design is the contract; never change it silently.
 
 - **Spike:** report the recommendation, delete the probe.
 - **Bounded:** no file. Implement test-first within the listed files only, run each verify check, report evidence in chat.
-- **Architectural:** save the design as above, reply with the path, then invoke `writing-plans` with it. Never go from design approval straight to implementation.
+- **Architectural:** save the design as above and reply with the path. Never go from design approval straight to implementation.
 
-If implementation reveals a new constraint or contradiction, stop, explain, name the affected decision, propose the change, and re-approve if material (Architectural: save a `-rev<N>`). Minor details need none.
+If implementation reveals a new constraint or contradiction, stop, explain, name the affected decision, propose the change, and re-approve if material (Architectural: save a numbered revision). Minor details need none.
