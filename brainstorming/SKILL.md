@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: Use in a single direct-executor session for non-trivial changes to behavior, interfaces, data, configuration, or architecture. Explore alternatives, constraints, and trade-offs; produce a validated design before implementation. Orchestration agents carry this gate natively and do not load this skill. Skip trivial exact edits.
+description: Use in a single direct-executor session for non-trivial changes to behavior, interfaces, data semantics, or architecture. Explore alternatives, constraints, and trade-offs; produce a validated design before implementation. Orchestration agents carry this gate natively and do not load this skill. Skip trivial exact edits.
 ---
 
 # Brainstorming
@@ -19,14 +19,14 @@ Act as a senior technical partner. Produce a **validated design before implement
 
 Nothing is implemented until the gate opens.
 
-- **Trivial:** an exact user request authorizes the change; no design approval. If the request is not exact, clarify only what changes the implementation.
-- **Bounded and Architectural:** present the design in chat and wait for explicit approval.
+- **Trivial:** 1-line plan + 1 verify check in chat; no file. The exact request is the approval.
+- **Bounded / Architectural:** approve the design.
+- **Spike:** approve the probe.
 - **Before approval:** only read, search, run read-only commands, research, diagram. No implementation files, scaffolding, or dependency installs. The design file is written only after approval. Spike probes go in `local/agents/scratch/` or `/tmp`, are reported as throwaway, and are deleted.
 - **Opens** only on an unambiguous yes ("approved", "proceed", "yes, go"). Questions, silence, or "looks good, but..." keep it closed. An unanswered gate question never defaults to proceeding.
-- **Scope:** approval covers only what was presented. A material change (new file, interface, data shape, dependency, dropped criterion) reopens the gate.
-- **User waives design** ("skip design", "just do it"): ceremony is waived, never the gate. Bounded: show a short design anyway, then ask once. Architectural: name the specific risk of skipping, present the design anyway, then ask once.
+- **Waiver:** ceremony may be waived, never the gate. If the user declines the gate a second time, stop and report the blocked decision; do not proceed.
 
-Waivers, approval wording, and questioning rules: `references/approval-and-grill.md`.
+Gate wording, waiver scripts, and questioning rules: `references/approval-and-grill.md`.
 
 ## Workflow
 
@@ -43,19 +43,17 @@ State the path in your first line so the user can override. Size follows **impac
 
 ## Artifacts
 
-Only **Architectural** designs are saved, and only after approval; the design file is the only artifact written. Trivial, Spike, and Bounded stay in chat: no design file.
+Only **Architectural** designs are saved, and only after approval; the design file is the only artifact kept; spike probes in `local/agents/scratch/` are ephemeral and deleted before the gate opens. Trivial, Spike, and Bounded stay in chat: no design file.
 
 - Design: `local/agents/work/<work-id>/designs/design.md`
-- Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
+- Spike scratch: `local/agents/scratch/`, not kept.
 
 File rules and the design template: `references/design-artifact-template.md`.
 
 ## After approval
 
-The approved design is the contract; never change it silently.
-
-- **Spike:** report the recommendation, delete the probe.
-- **Bounded:** no file. Implement test-first within the listed files only, run each verify check, report evidence in chat.
-- **Architectural:** save the design as above and reply with the path. Never go from design approval straight to implementation.
+Contract: `references/design-method.md §5`.
 
 If implementation reveals a new constraint or contradiction, stop, explain, name the affected decision, propose the change, and re-approve if material (Architectural: save a numbered revision). Minor details need none.
+
+No implementation before an explicit yes; approval covers only what was presented.

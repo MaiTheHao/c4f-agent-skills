@@ -72,4 +72,4 @@ graph TD
 
 ## Status and approval
 
-`writing-plans` always emits `**Status:** DRAFT`. Only the orchestrator flips it to `APPROVED`, and only after the user approves the approval card at Gate 3, immediately before the first worker dispatch. A plan whose `## Open Questions` is not `None` never reaches Gate 3. A worker that reads any other `Status` value returns `NEEDS_PLAN_UPDATE`.
+`writing-plans` always emits `**Status:** DRAFT`. Only the orchestrating agent flips it to `APPROVED`, and only after the user approves the approval card, immediately before the first worker dispatch. A plan whose `## Open Questions` is not `None` never reaches approval. A worker that reads any other `Status` value returns `NEEDS_PLAN_UPDATE`.

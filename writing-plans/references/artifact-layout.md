@@ -63,4 +63,4 @@ All four artifact kinds are folders, never loose files.
 
 ## Enforcement
 
-The planner writes designs, critiques and plans. A dispatched worker writes only its own `<UNIT>.md`. Interactive execution and the EXEC lane write `_plan.md`. A path that does not match the table above is a dispatch error, not a naming preference.
+The orchestrating agent writes designs, critiques and plans. A dispatched worker writes only its own `<UNIT>.md`. Interactive execution and the EXEC lane write `_plan.md`. A path that does not match the table above is a dispatch error, not a naming preference.

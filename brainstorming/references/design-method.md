@@ -27,7 +27,7 @@ Compare 2-3 materially different approaches only if they truly exist; lead with 
 
 Challenge only what affects correctness, security, performance, data integrity, compatibility, or operations: why is the assumption valid, what if it is wrong? Name concrete failure cases (invalid input, partial failure) and how to undo irreversible or data-touching changes.
 
-- **Bounded:** Approach, Files, Verify.
+- **Bounded:** Approach (≤3 bullets) / Files (list) / Verify (command -> expected).
 - **Architectural:** Components with exact names and signatures for every cross-unit interface, data model/main flow, failure handling/rollback, decision log `Decision | Chosen | Rejected | Why`, verify plan.
 
 Present one complete, concise design for approval; add a checkpoint only for a specific unresolved decision.

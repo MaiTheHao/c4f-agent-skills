@@ -8,7 +8,7 @@ Size follows **impact** (behavior, interface, data, risk), not file or line coun
 
 | Path              | Signals                                                                                                                                                                                      | Output                                                  | Approve                           |
 | :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ | :-------------------------------- |
-| **Trivial**       | No change to caller-visible behavior, interface, or data semantics; small, obvious, locally checkable; bug cause already verified. Docs/config edits qualify only when behavior is unchanged | Short plan + verify check                               | The exact request is the approval |
+| **Trivial**       | No change to caller-visible behavior, interface, or data semantics; small, obvious, locally checkable; bug cause already verified. Behavior-neutral docs/config edits qualify as Trivial | Short plan + verify check                               | The exact request is the approval |
 | **Spike**         | "can we / how would we" feasibility; result is an answer, not kept code                                                                                                                      | Question + probe plan, then findings                    | The probe                         |
 | **Bounded**       | Scoped change to an existing flow; behavior changes but no new shared interface or data shape                                                                                                | Short design, **chat only**                             | The design                        |
 | **Architectural** | New module/service, changed shared interface (2+ consumers), schema/persisted data, migration, auth/security, concurrency, cross-cutting concern                                             | Full design, saved after approval                       | The design                        |
@@ -17,7 +17,7 @@ Size follows **impact** (behavior, interface, data, risk), not file or line coun
 
 If the request spans independent subsystems, split it and brainstorm one at a time.
 
-- **Trivial:** answer or implement only what the exact request names. No design file, no plan file.
+- **Trivial:** answer or implement only what the exact request names. No file.
 - **Spike:** state the question and the probe plan, get approval for the probe, run it in `local/agents/scratch/` (or `/tmp`), report findings, delete the probe. A spike produces an answer, not kept code.
 - **Bounded:** present a short design in chat, get approval, implement test-first within the listed files, report evidence.
 - **Architectural:** present the full design, get approval, save it, then continue to the plan. Never go from design approval straight to implementation.

@@ -1,15 +1,15 @@
 # Design Artifact and Template
 
-Only **Architectural** designs are saved, and only after approval. The design file is the only artifact written. Trivial, Spike, and Bounded stay in chat.
+Only **Architectural** designs are saved, and only after approval. The design file is the only artifact kept; spike probes are ephemeral. Trivial, Spike, and Bounded stay in chat.
 
 ## File rules
 
 - Design: `local/agents/work/<work-id>/designs/design.md`
-- Spike scratch: `local/agents/scratch/`, deleted after the findings are reported
+- Spike scratch: `local/agents/scratch/`, not kept after the spike is reported
 - Create the directory if missing. Repo-relative paths only.
 - Never overwrite an existing design: if the path exists, ask: revision or replacement.
 - No secrets or credentials; reference env var names only.
-- Never put code in the design.
+- Never put implementation code (function bodies, internal logic, assertions, SQL, JSON) in the design; interfaces, one-line signatures, and `Verify` commands are allowed.
 
 ## Template
 
