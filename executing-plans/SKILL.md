@@ -1,54 +1,66 @@
 ---
 name: executing-plans
-description: Use to execute, resume, or continue a plan created with `writing-plans`. Implement each unit test-first, run its Verify command, and record a walkthrough.
+description: Use to execute, resume, or continue an implementation plan created by writing-plans (plan.md or fix<N>.md). Validates prerequisites, implements each unit test-first, verifies with real command output, and writes a walkthrough.
 ---
 
 # Executing Plans
 
-The plan is the execution contract. The user's request to execute a named plan is the authorization. The plan file is never edited except ticking `Done` and appending `## Deviation Log`; everything else goes in the walkthrough. Reply and write the walkthrough in the user's language; keep keys in English.
+The plan is the execution contract. Reply and write the walkthrough in the user's language; keep headings and keys in English.
 
-## Modes
+Only edit the plan file to tick unit checkboxes (`[ ]` → `[x]` done, `[!]` blocked) and append `## Deviations` when a blocker or deviation occurs. Everything else goes in the walkthrough.
 
-The mode is determined by the payload structure; never infer it from the conversation.
+## Constraints
 
-- **`dispatched`**: the payload starts with a `UNIT <id>` header and the plan says `Status: APPROVED`. You are one unit of a larger run and no user is present; the dispatch is your authorization. Load `references/walkthrough-template.md` and write the per-unit path.
-- **`interactive`**: no `UNIT <id>` header in the payload.
-
-### Dispatched deltas
-
-- **Preflight** (`references/preflight-and-resume.md`): require `Status: APPROVED` and `## Open Questions` = `None`; skip the global `Baseline`; on an ambiguous plan name, return the error to the orchestrator instead of asking.
-- **Execution** (`references/unit-execution.md`): run only the assigned `<id>`; never loop over `DependsOn`; tick `Done` on that unit in the plan file.
-- **Completion** (`references/stop-recovery-and-completion.md`): run only the unit's `Verify`, never the full `Acceptance` regression (the `EXEC` lane owns it); when blocked, record the evidence and blocker in the walkthrough `<UNIT>.md` and report why you stopped instead of waiting for the user.
-
-## Core flow (interactive; `dispatched` follows the deltas above)
-
-1. **Preflight.** Locate the plan, validate it, verify prerequisites, record **Baseline**, run the anchor check, and create the walkthrough. Details: `references/preflight-and-resume.md`.
-2. **Execute** units by default in `DependsOn` order, then ID order. Run independent units in parallel when they have no cross-`DependsOn`, their `Files` are disjoint, and their `Verify` commands do not share resources or build output. Test-first per unit, minimum change, then the unit's `Verify`. Details: `references/unit-execution.md`.
-3. **Stop** on ambiguity, anchor drift, scope escape, an unrunnable check, or the same failure after 3 fix attempts. When a unit is blocked, record its partial evidence and blocker, mark dependent downstream units as `BLOCKED`, and continue executing remaining independent feasible units before reporting. Details: `references/stop-recovery-and-completion.md`.
-4. **Complete.** Run the full regression from `Acceptance`, verify every Acceptance item and Review Focus test, finish the walkthrough. Details: `references/stop-recovery-and-completion.md`.
-
-## Hard constraints
-
-Priority: Secrets/safety > Evidence/Tests > plan Rules > core flow.
+Priority: **Safety & secrets > Evidence & tests > Plan rules > Workflow.**
 
 - **Evidence:** never claim completion without real command output or observed runtime behavior.
-- **Tests:** write a failing test for the `Spec` behavior first and keep its `RF<n>` tag; never weaken assertions, skip tests, suppress errors, add dummy fallbacks, or edit a test to force a pass.
-- **Scope:** touch only the current unit's `Files` and nothing in `Out of Scope`. Stop if more files are needed.
-- **Rules:** obey the plan's `Rules` section (version floors, no new deps, naming).
-- **Side effects:** unless the plan or user says so, do not install dependencies, commit, push, reset, delete out-of-scope files, or run migrations or destructive commands against non-local environments.
-- **Irreversible steps:** run only with the rollback noted in `Risks` or an explicit user go-ahead.
-- **Secrets:** name them only by their env-var/key name in logs and the walkthrough; never paste values.
+- **Tests:** write failing tests for `Spec` behavior first (keep `RF<n>` tags). Never weaken assertions, skip tests, swallow errors, or add dummy fallbacks to force a pass.
+- **Scope:** touch only the current unit's `Files` and nothing in `Out of Scope`. Stop if extra files are needed.
+- **Side effects:** unless the plan or user explicitly asks, do not install dependencies, commit, push, reset, delete out-of-scope files, or run destructive commands on non-local environments.
+- **Irreversible steps:** run only with a rollback in `Risks` or explicit user approval.
+- **Secrets:** reference env var names only; never paste values into logs or artifacts.
 
-## Resume
+## Workflow
 
-Read the plan's ticked `Done` units, re-run the last completed unit's `Verify`, then continue from the next unit. If the walkthrough is missing, restart at preflight.
+### 1. Preflight
 
-## Walkthrough
+1. Locate `local/agents/work/<work-id>/plan.md` (or `fix<N>.md`). If multiple match, ask which one.
+2. Validate contract: reject the plan back to `writing-plans` if it has placeholders (`TODO`/`TBD`), unresolved `Open Questions`, cyclic `DependsOn`, mismatched `Consumes`/`Produces`, overlapping `Files`, or mismatch between `AffectedFiles` and unit `Files`.
+3. Check status: if `Status: DRAFT`, an explicit user request to execute this named plan authorizes flipping it to `Status: APPROVED` (otherwise ask first).
+4. Verify prerequisites, record unrelated working-tree changes (preserve them), and run the `Baseline` command from `Assumptions & Baseline`. Pre-existing failures are recorded, not fixed.
+5. **Anchor check:** confirm every `MODIFY`/`DELETE` path exists and named symbols occur. Minor line shifts are fine; missing, renamed, or semantically changed symbols mean stop.
 
-Plan walkthrough (human readers): `local/agents/work/<work-id>/walkthroughs/<plan-stem>/_plan.md`, written by interactive mode or the EXEC lane at wave close. Unit evidence note: `local/agents/work/<work-id>/walkthroughs/<plan-stem>/<UNIT>.md`, written by a dispatched worker only. Paths follow `writing-plans/references/artifact-layout.md`. Templates: `references/walkthrough-template.md`.
+### 2. Execute Units
 
-## Output
+- Follow `DependsOn` order, then ID order. Independent units (no `DependsOn`, disjoint `Files`, non-conflicting `Verify`/build outputs) may run in parallel.
+- For each unit:
+  1. Read relevant repo code to follow existing style and patterns.
+  2. **Testable unit:** write each `Tests` item as a failing test, confirm it fails for the expected reason, implement the minimum change, and confirm it passes.
+  3. **`(no-test: reason)` unit:** apply the change and run `Verify`.
+  4. Match `Produces` and `Consumes` signatures exactly.
+  5. Run the unit's `Verify` and compare with the expected output. On failure, inspect the full log, fix the root cause, and rerun.
+  6. Tick `### [x] U<n>` in the plan only after `Verify` passes.
 
-Report in chat: units `Done`, units `Blocked` with evidence and the affected branch, the `Acceptance` results, and the walkthrough path.
+### 3. Stop & Recovery
 
-Before you report done: Verify output recorded, completed units ticked Done, walkthrough written.
+Mark a unit `### [!] U<n>` and stop on:
+
+- Ambiguity or conflict with the codebase.
+- Material anchor drift or a needed file outside the unit's `Files`.
+- An invalid or unrunnable `Verify` command (never silently substitute a weaker check).
+- The same failure after **3 fix attempts**.
+- Baseline failures overlapping modified files so results cannot be attributed.
+- An irreversible action lacking rollback and approval.
+
+Record the blocker, evidence, and proposed fix under `## Deviations` in the plan. Skip dependent downstream units (mark `[!]`). Finish remaining independent units if they remain safe and unaffected—or stop immediately if the blocker invalidates the overall plan/design. Return to `brainstorming` if the design itself must change.
+
+### 4. Resume
+
+When resuming, inspect ticked `[x]` units in the plan, rerun the last completed unit's `Verify`, and continue from the next unfinished unit.
+
+### 5. Complete
+
+1. Run the full regression command from `Acceptance` and compare against `Baseline`.
+2. Verify every `Acceptance` item with concrete evidence and confirm every `Review Focus` test passes (if not `None`).
+3. Write the walkthrough using `references/walkthrough-template.md` at `local/agents/work/<work-id>/walkthrough.md` (for `fix<N>.md`, use `fix<N>-walkthrough.md`).
+4. Report in chat: units done, units blocked (with evidence), `Acceptance` results, and the walkthrough path.

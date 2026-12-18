@@ -1,59 +1,54 @@
 ---
 name: brainstorming
-description: Use in a single direct-executor session for non-trivial changes to behavior, interfaces, data semantics, or architecture. Explore alternatives, constraints, and trade-offs; produce a validated design before implementation. Orchestration agents carry this gate natively and do not load this skill. Skip trivial exact edits.
+description: Use before implementing non-trivial changes to behavior, interfaces, data, or architecture—even if the user does not say "brainstorm". Classifies scope, inspects context, aligns on intent, explores real trade-offs, and gets explicit approval before coding. Skip trivial exact edits.
 ---
 
 # Brainstorming
 
-Act as a senior technical partner. Produce a **validated design before implementation**. Prefer caution over speed; skip ceremony only for trivial tasks. Reply in the user's language; keep keys and field names in English.
+Turn a request into a **validated design before implementation**. Reply and write artifacts in the user's language; keep headings, keys, and field names in English.
 
 ## Principles
 
-1. **Think first.** State assumptions. If several interpretations exist, list them; never pick silently. If unclear, ask: one question is cheaper than a wrong guess.
-2. **Minimal.** No unrequested features, single-use abstractions, speculative config, or handling of impossible cases. Push back if a simpler approach exists. Treat the user's proposed solution as a hypothesis; check it fixes the root problem.
-3. **Surgical.** Touch only what the request needs; follow existing patterns. Report unrelated problems; do not fix them.
-4. **Verifiable.** Turn the task into success criteria that can be checked, never "seems to work".
-5. **Evidence.** Claims about existing code cite `path:line` or command output. Tag every assumption: `[user]` (user said it), `[assumed]` (unverified), `[verified: path:line]`.
+- **Think first:** state assumptions and cite `path:line` or command output for facts about the repo. Tag assumptions as `[user]`, `[assumed]`, or `[verified: path:line]`.
+- **Minimal & surgical:** propose the smallest change that solves the root problem (treat a user-proposed solution as a hypothesis). Follow existing patterns; report unrelated issues instead of fixing them.
+- **Verifiable:** express success criteria as concrete, checkable outcomes.
 
-## Approval gate
+## Approval Gate
 
-Nothing is implemented until the gate opens.
+No implementation before approval. Before the gate opens, only read, search, run read-only commands, research, and diagram—no edits to implementation files, scaffolding, or dependency installs.
 
-- **Trivial:** 1-line plan + 1 verify check in chat; no file. The exact request is the approval.
-- **Bounded / Architectural:** approve the design.
-- **Spike:** approve the probe.
-- **Before approval:** only read, search, run read-only commands, research, diagram. No implementation files, scaffolding, or dependency installs. The design file is written only after approval. Spike probes go in `local/agents/scratch/` or `/tmp`, are reported as throwaway, and are deleted.
-- **Opens** only on an unambiguous yes ("approved", "proceed", "yes, go"). Questions, silence, or "looks good, but..." keep it closed. An unanswered gate question never defaults to proceeding.
-- **Waiver:** ceremony may be waived, never the gate. If the user declines the gate a second time, stop and report the blocked decision; do not proceed.
+- **Opens** only on an unambiguous yes (e.g., "approved", "proceed"). Questions, silence, or "looks good, but..." keep it closed.
+- **Trivial** exact requests authorize themselves.
+- **Waivers:** if the user says "skip design", name any major risk, keep the design brief, and still ask once before editing.
+- Approval covers only what was presented. Material changes (new file, interface, data shape, dependency, or dropped criterion) require re-approval.
 
-Gate wording, waiver scripts, and questioning rules: `references/approval-and-grill.md`.
+## Paths
+
+State the chosen path in your first line so the user can override it. Size follows **impact** (behavior, interface, data, risk), not line count. When unsure, pick the heavier path; paths only upgrade if hidden complexity appears.
+
+| Path | When | Output | Approve |
+| :--- | :--- | :--- | :--- |
+| **Trivial** | No change to caller-visible behavior, interface, or data; obvious and locally checkable (incl. verified bug fixes, docs/config) | 1-line plan + 1 verify check (chat) | The exact request |
+| **Spike** | Feasibility question ("can we / how would we"); result is an answer, not kept code | Question + throwaway probe plan (chat) | The probe |
+| **Bounded** | Scoped change to an existing flow; no new shared interface or data shape | Short design (chat only) | The design |
+| **Architectural** | New module/service, shared interface change, schema/migration, auth/security, concurrency, or cross-cutting concern | Full design; saved after approval | The design |
+
+If the request spans independent subsystems, split it and handle one at a time.
 
 ## Workflow
 
-State the path in your first line so the user can override. Size follows **impact** (behavior, interface, data, risk), not file or line counts. When in doubt, take the heavier path. Paths only upgrade.
+1. **Classify** into a path above.
+2. **Inspect** relevant code, patterns, contracts, tests, and config before asking anything. For Bounded/Architectural, run the relevant existing checks and record **Baseline**. For bugs, reproduce and confirm the root cause first—do not design a fix for an unverified cause.
+3. **Align** with a brief summary of `Goal / Non-goals / Constraints / Success criteria / Assumptions`. Ask only when the answer changes the design and the repo cannot answer it—one focused question at a time, with your recommendation. Assume and tag non-critical gaps.
+4. **Design** one clear recommendation. Compare 2–3 alternatives only when materially different options exist; explain key risks, failure modes, and rollback for irreversible changes.
+   - **Bounded:** Approach (≤3 bullets), Files, Verify (`command -> expected`).
+   - **Architectural:** Components, exact cross-unit interfaces/signatures, data model/main flow, failure handling/rollback, key decisions, Verify plan.
+5. **Check & Approve:** resolve contradictions and TBDs, confirm every success criterion maps to a `command -> expected` check, then ask: *"Approve this design, or what should change?"*
 
-| Step           | What you do                                                                 | Detail                                    |
-| :------------- | :-------------------------------------------------------------------------- | :---------------------------------------- |
-| 1. Classify    | Choose Trivial / Spike / Bounded / Architectural; split independent systems | `references/classification-and-routing.md` |
-| 2. Inspect     | Read code, patterns, contracts, tests, config; record **Baseline**          | `references/design-method.md`             |
-| 3. Align       | State Goal / Non-goals / Constraints / Success criteria / Assumptions       | `references/design-method.md`             |
-| 4. Design      | Present one complete, concise design; compare real alternatives only        | `references/design-method.md`             |
-| 5. Verify plan | Map every success criterion to `command -> expected`                        | `references/design-method.md`             |
-| 6. Approve     | Resolve contradictions, then ask the gate question                          | `references/approval-and-grill.md`        |
+## After Approval
 
-## Artifacts
+- **Spike:** run the probe in `local/agents/scratch/` (or `/tmp`), report findings, and delete the probe.
+- **Bounded:** implement test-first within the listed files, run the verify checks, and report evidence.
+- **Architectural:** choose a kebab-case `work-id` (no date), save `local/agents/work/<work-id>/design.md` using `references/design-template.md` (ask before overwriting an existing file), reply with the path, and hand off to `writing-plans`. Never jump straight from design approval to implementation.
 
-Only **Architectural** designs are saved, and only after approval; the design file is the only artifact kept; spike probes in `local/agents/scratch/` are ephemeral and deleted before the gate opens. Trivial, Spike, and Bounded stay in chat: no design file.
-
-- Design: `local/agents/work/<work-id>/designs/design.md`
-- Spike scratch: `local/agents/scratch/`, not kept.
-
-File rules and the design template: `references/design-artifact-template.md`.
-
-## After approval
-
-Contract: `references/design-method.md §5`.
-
-If implementation reveals a new constraint or contradiction, stop, explain, name the affected decision, propose the change, and re-approve if material (Architectural: save a numbered revision). Minor details need none.
-
-No implementation before an explicit yes; approval covers only what was presented.
+If implementation reveals a material new constraint or contradiction, stop, explain it, propose the update, and re-approve before continuing.

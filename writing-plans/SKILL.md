@@ -1,48 +1,38 @@
 ---
 name: writing-plans
-description: Use when the user requests an implementation plan or needs agreed requirements/design converted into executable work units. Produce a decision-only, verifiable plan. Never code.
+description: Use when turning an approved design, spec, or agreed requirement into an executable implementation plan before coding—including when the user asks to plan or break down tasks. Produces a concise, decision-only, verifiable plan with no implementation code.
 ---
 
 # Writing Plans
 
-A plan fixes what cannot be guessed from the repo: files, cross-unit names, business values, and the tests that prove each unit. It is not the code. Write the plan in the user's language; keep keys and field names in English.
+A plan locks down what cannot be guessed from the repo: files, cross-unit contracts, business rules, and the checks that prove each unit. It is not the code. Reply and write the plan in the user's language; keep headings, keys, and field names in English.
 
-## Hard rules
+## Rules
 
-Priority: Hard rules > template fields > Flow > size guidance. When rules clash, higher tier wins.
+Priority: **No code / no secrets > Verifiability > Scope discipline > Flow.**
 
-- **No code, decisions only.** Decisions, names, and business values go in `Spec`; cross-unit interfaces and one-line signatures go in `Produces`/`Consumes`.
-- **Minimal and surgical.** Use the fewest units that each pass their own Verify; list only files the work touches. Unrelated issues go to `Risks`.
-- **Verifiable.** Every Acceptance item has an observable `command -> expected` check.
-- **Carry the design as-is.** Do not re-decide it. If Goal, Success Criteria, Assumptions, or Baseline is missing, or the design contradicts itself, stop and ask. If the input has only a requirement, derive `Goal / Success Criteria / Assumptions` first, then write the plan.
-- **No placeholders, no secrets.** No `TODO`, `TBD`, "handle edge cases", or "add validation later"; reference env var names only.
+- **Never edit implementation files** while planning.
+- **Decisions only, no code.** Put names, business values, and public behavior in `Spec`—never _how_.
+  - Allowed: repo-relative paths, symbol names (`Class.method`), one-line signatures in `Produces`/`Consumes`, plain-language `Spec` & `Tests`, shell commands in `Verify`/`Baseline`, Mermaid diagrams.
+  - Forbidden: code blocks (except Mermaid and commands), function bodies, pseudocode, assertions, SQL/JSON/config snippets, line ranges, copied code.
+- **Carry the design as-is.** Do not silently re-decide an approved design; carry over its `Decisions`, `Assumptions`, `Baseline`, and `Non-goals`. If required inputs are missing or contradict each other, stop and ask. If starting from a raw requirement, derive `Goal`, `Out of Scope`, `Assumptions`, and `Baseline` first.
+- **Real entities only.** Every path and symbol written in the plan must come from the repo/context already inspected—never guess or invent names.
+- **Minimal & surgical.** Use the fewest units and files that satisfy the goal. Note unrelated issues in `Risks`, never as units.
+- **No placeholders, no secrets.** No `TODO`, `TBD`, "handle edge cases", or "add validation later". Reference env var names only.
 
-Full rules, allowed/forbidden content, and size budgets: `references/plan-authoring-rules.md`.
+## Output Contract (Units & Verification)
 
-## Flow
+- **Unit boundary:** the smallest piece with its own test cycle that can be rejected independently. Fold setup/config/docs into the unit that needs them.
+- **Disjoint files:** every file in `AffectedFiles` belongs to exactly one unit and matches that unit's `Files` 1-to-1.
+- **Dependencies:** `DependsOn` is `none` or acyclic unit IDs, only for real ordering. Never split purely for parallelism.
+- **Contracts:** declare each cross-unit signature once in the producer's `Produces` (`none | Type Class.method(ParamType p)`); consumers copy it verbatim into `Consumes`.
+- **Spec:** short decision bullets per unit (e.g., _`OrderForm` saves only when status is `Draft`; otherwise show a read-only warning_).
+- **Tests:** 1 line each (`testName`: input -> expected). Tag edge cases from `Review Focus` with `(RF<n>)`. For non-behavioral changes (docs, config, rename), write `(no-test: reason)`.
+- **Verify:** non-interactive, deterministic `command -> expected` (exit code or matched output). Unit `Verify` is targeted; full regression from `Baseline` belongs in `Acceptance`. Note rollback in `Risks` for irreversible or data-touching steps.
 
-1. Start from an approved design or a requirement; derive `Goal`, Success Criteria, Assumptions, and Baseline first if missing.
-2. Map files: one responsibility per file, follow existing patterns.
-3. Anchor check: every `MODIFY`/`DELETE` path exists; every named symbol occurs (grep only names the plan contains). Fix mismatches before writing. If grep/read fails or an anchor cannot be reconciled, stop and report the missing paths — do not guess.
-4. Fix cross-unit names, then group files into units.
-5. Write each unit's `Tests` from Acceptance items and Review Focus.
-6. Run the self-review checklist; fix inline.
+## Workflow
 
-Partitioning, `Spec`, `Tests`, and contracts: `references/partitioning-and-contracts.md`.
-Verify commands, Review Focus, and self-review: `references/verification-and-review.md`.
-
-## Location
-
-Artifacts live in one folder per work: `local/agents/work/<work-id>/` (except project-owned folders listed in `references/artifact-layout.md`). The tree, the path-derivation table and the naming invariants are normative in `references/artifact-layout.md`; write every artifact there and nowhere else.
-
-- Plan: `local/agents/work/<work-id>/plans/plan.md`
-- Fix plan: `local/agents/work/<work-id>/plans/fix<N>.md` — same template; `AffectedFiles` lists only changed files
-- Repo-relative paths only.
-
-Template: `references/plan-template.md`. Keep section and field names exactly; never put implementation code (function bodies, internal logic, assertions, SQL, JSON) in any field; interface pseudocode, one-line signatures in `Produces`/`Consumes`, and `Verify` commands are allowed.
-
-## Output
-
-Report the plan path, the number of units, and each Acceptance item mapped to its check. If you had to stop, report the missing paths or anchors instead.
-
-Final check: no implementation code, every AC has `command -> expected`, anchors confirmed.
+1. **Take approved inputs** from `design.md` (reuse its `work-id`) or the agreed requirement. Stop and ask if required inputs are missing or contradictory.
+2. **Draft plan** at `local/agents/work/<work-id>/plan.md` (or `fix<N>.md` for a follow-up fix plan, listing only changed files) using `references/plan-template.md`, with `Status: DRAFT`.
+3. **Approve:** report the plan path, unit list, `Acceptance` mapping, and any `Open Questions` (must be `None` before approval).
+4. **Handoff:** on an explicit yes from the user, flip `Status: DRAFT` to `Status: APPROVED` and hand off to `executing-plans`.
