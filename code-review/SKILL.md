@@ -1,16 +1,27 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) as two parallel, independent passes: clean-code (architecture, readability, cohesion, coupling, connascence, repo conventions, and Fowler code smells) and secure-code (hardened web/backend/frontend security checklist and threat-model triage). Use when the user wants to review a branch, PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies:
+Two-part parallel review of the changes since a fixed point the user supplies:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+1. **Clean Code (`clean-code`)**: architecture, readability, cohesion, coupling, connascence, documented repo standards, and Fowler code smells.
+2. **Secure Code (`secure-code`)**: untrusted inputs, auth, storage, headers, file handling, DB, and frontend rendering, triaged by threat-model reachability.
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+Both parts run as **parallel sub-agents** with fresh context windows so design critique and security triage never pollute each other's context. Do not merge or rerank findings across the two parts.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Scope note: this skill performs static code and security review; it does not replace running tests or dynamic/runtime audits.
+
+## References
+
+Read the reference files and paste their contents into the matching sub-agent prompt (sub-agents have no other access to them):
+
+- **clean-code**:
+  - `references/architecture-metrics.md` — cohesion, coupling, connascence, and readability guide.
+  - `references/code-smells.md` — Fowler code smell baseline.
+- **secure-code**:
+  - `references/security-checklist.md` — self-contained security rules.
+  - `references/threat-model-triage.md` — prioritization and True/False Positive triage guide.
 
 ## Process
 
@@ -18,72 +29,42 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
+The change set is `git diff --merge-base <fixed-point>` plus the contents of untracked files (`git ls-files --others --exclude-standard`, which `git diff` omits). List the commits with `git log "$(git merge-base <fixed-point> HEAD)"..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and that either the diff or the untracked file list is non-empty. A bad ref or empty change set should fail here, not inside parallel sub-agents.
 
-### 2. Identify the spec source
+### 2. Gather repo standards and measure (for `clean-code`)
 
-Look for the originating spec, in this order:
+Search the repo for documented coding/architecture standards (e.g., `CODING_STANDARDS.md`, `CONTRIBUTING.md`, architecture docs). If the user explicitly supplied a spec/issue, pass it along as optional context to avoid misreading intentional design trade-offs.
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+Then measure, graphify-native (details in `references/architecture-metrics.md`, section 0):
 
-### 3. Identify the standards sources
+- If `graphify` is on PATH: run `python3 scripts/arch_metrics.py --base <fixed-point> --repo <repo> --refresh` (path relative to this skill's directory) and keep its markdown output.
+- If graphify is missing (or the script exits 4): skip the script; the `clean-code` pass reviews manually and labels structural claims *estimated (no graphify)*.
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+### 3. Run `clean-code` and `secure-code` in parallel
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+Spawn both sub-agents in parallel with fresh context windows, wait for both to finish, and aggregate their reports. If sub-agents are unavailable in the current environment, run the two passes sequentially and keep each section strictly separate.
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+**`clean-code` sub-agent prompt** should include:
 
-Each smell reads *what it is* → *how to fix*; match it against the diff:
+- The diff command, the untracked file list (instructing it to read their contents directly), and the commit list.
+- Any documented standards files found in step 2 (plus optional user-supplied spec context).
+- The full contents of `references/architecture-metrics.md` and `references/code-smells.md`.
+- The `arch_metrics.py` output from step 2, or the note that graphify is unavailable.
+- The brief: "Start from the measured signals: confirm or dismiss each against the code, drilling in with graphify queries (`affected`, `callers`, `importers`, `outline`, `path`) when available. Never invent metrics; if graphify is unavailable, label structural claims as estimated. Check surrounding context and callers before flagging issues to avoid false positives. Review per file/hunk across: (a) documented repo standard violations (cite file + rule; hard vs judgement call); (b) architecture & maintainability — **cohesion**, **coupling**, **connascence** (note strength, locality, and degree — e.g. cross-module CoM/CoP/CoA), and **readability**; (c) baseline Fowler smells. A documented repo standard overrides baseline heuristics. Skip anything automated tooling enforces. Give concrete refactor direction for each finding. Target under 500 words for small diffs; stay concise but complete for large diffs."
 
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+**`secure-code` sub-agent prompt** should include:
 
-### 4. Spawn both sub-agents in parallel
+- The diff command, the untracked file list (instructing it to read their contents directly), and the commit list.
+- The full contents of `references/security-checklist.md` and `references/threat-model-triage.md`.
+- The brief: "Prioritize untrusted inputs, privileged actions, trust-boundary crossings, and sensitive data paths. Check reachability and auth context before flagging an issue. Report only **True Positive** and **Needs Manual Review** findings (briefly list dismissed false positives only if non-obvious). For each finding give: severity (High/Medium/Low), file/line, checklist section + rule, disposition + one-line rationale, and concrete fix direction. Target under 500 words for small diffs; stay concise but complete for large diffs."
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+### 4. Aggregate
 
-**Standards sub-agent prompt** should include:
+Present the two reports side by side under `## Clean Code` and `## Secure Code` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings across the two parts:
 
-- Both diff commands and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- Clean architecture with XSS, SQLi, or a hardcoded secret → **Clean Code pass, Secure Code fail.**
+- Properly secured code with tangled coupling, low cohesion, or cross-module connascence → **Secure Code pass, Clean Code fail.**
 
-**Spec sub-agent prompt** should include:
-
-- Both diff commands and the commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
-
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-### 5. Aggregate
-
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
-
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
-
-## Why two axes
-
-A change can pass one axis and fail the other:
-
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-Reporting them separately stops one axis from masking the other.
+End with a one-line summary: total findings per part, and the worst issue _within each part_ (if any). Never pick a single winner across parts.
